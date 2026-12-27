@@ -1,4 +1,4 @@
-const CACHE = 'zdorovye-v1';
+const CACHE = 'zdorovye-v2';
 const ASSETS = [
   './',
   './index.html',

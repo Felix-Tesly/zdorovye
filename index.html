@@ -465,6 +465,8 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
     </div>
     <div class="bar-actions">
       <button class="btn" id="exportAllBtn" type="button">Экспорт всего</button>
+      <button class="btn" id="importBtn" type="button">Импорт</button>
+      <input type="file" id="importFile" accept=".json,application/json" aria-label="Файл экспорта JSON для импорта" hidden>
       <button class="btn" id="exportBtn" type="button">Экспорт CSV</button>
       <button class="btn" id="printBtn" type="button">Печать</button>
     </div>
@@ -4220,6 +4222,99 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
   thResetForm();
   if(chForm){chReset();}
   renderTherapy();
+
+  /* ===== Импорт из файла «Экспорт всего» ===== */
+  var impBtn=document.getElementById('importBtn');
+  var impFile=document.getElementById('importFile');
+  var IMP_LABELS={food:'еда',body:'тело',sleep:'сон',activity:'активность',workouts:'тренировки',therapy:'состояние',therapyChains:'цепи'};
+  var IMP_KEYS=['food','body','sleep','activity','workouts','therapy','therapyChains'];
+
+  function impMerge(dest,src){
+    var ids={},added=0,skipped=0,i;
+    for(i=0;i<dest.length;i++){if(dest[i]&&dest[i].id){ids[dest[i].id]=true;}}
+    for(i=0;i<src.length;i++){
+      var x=src[i];
+      if(!x||typeof x!=='object'||Array.isArray(x)){skipped++;continue;}
+      if(x.id&&ids[x.id]){skipped++;continue;}
+      var copy;
+      try{copy=JSON.parse(JSON.stringify(x));}catch(e){copy=x;}
+      if(!copy.id){copy.id='imp'+Date.now()+Math.random().toString(36).slice(2,6);}
+      ids[copy.id]=true;
+      dest.push(copy);
+      added++;
+    }
+    return {added:added,skipped:skipped};
+  }
+
+  function impDo(data,fname){
+    if(!data||typeof data!=='object'||Array.isArray(data)){
+      showToast('Не похоже на файл экспорта дневника',3200);return;
+    }
+    var hasArr=false,parts=[];
+    IMP_KEYS.forEach(function(k){
+      if(Array.isArray(data[k])){hasArr=true;if(data[k].length){parts.push(IMP_LABELS[k]+': '+data[k].length);}}
+    });
+    var hasGoals=data.goals&&typeof data.goals==='object'&&!Array.isArray(data.goals);
+    if(!hasArr&&!hasGoals){showToast('В файле нет знакомых разделов дневника',3200);return;}
+    var msg='Файл: '+(fname||'экспорт')+'\n\nНайдено: '+(parts.join(', ')||'пусто')+'.\n\nДобавить новые записи? Записи, которые уже есть в дневнике (совпадает id), останутся без изменений.';
+    if(!confirm(msg)){return;}
+    var res={},totalAdded=0,totalSkipped=0;
+    function run(k,dest){
+      if(!Array.isArray(data[k])){return;}
+      var r=impMerge(dest,data[k]);
+      res[k]=r;totalAdded+=r.added;totalSkipped+=r.skipped;
+    }
+    run('food',entries);
+    run('body',measurements);
+    run('sleep',sleep);
+    run('activity',actDays);
+    run('workouts',woSessions);
+    run('therapy',thEntries);
+    run('therapyChains',thChains);
+    save();renderAll();
+    saveBody();renderBody();
+    saveSleep();renderSleep();
+    saveAct();renderAct();
+    woSaveSessions();renderWoStats();renderWoHistory();
+    thSaveEntries();thSaveChains();renderTherapy();
+    var goalsChanged=false;
+    if(hasGoals){
+      if(typeof data.goals.waist==='number'&&isFinite(data.goals.waist)){goals.waist=data.goals.waist;goalsChanged=true;}
+      if(typeof data.goals.weight==='number'&&isFinite(data.goals.weight)){goals.weight=data.goals.weight;goalsChanged=true;}
+      if(goalsChanged){
+        saveGoals();
+        gWaist.value=goals.waist==null?'':String(goals.waist).replace('.',',');
+        gWeight.value=goals.weight==null?'':String(goals.weight).replace('.',',');
+        renderBody();
+      }
+    }
+    var out=[];
+    IMP_KEYS.forEach(function(k){
+      if(res[k]&&(res[k].added||res[k].skipped)){out.push(IMP_LABELS[k]+': +'+res[k].added+(res[k].skipped?', пропущено '+res[k].skipped:''));}
+    });
+    if(goalsChanged){out.push('цели обновлены');}
+    var summary='Импорт: '+(out.length?out.join('; '):'новых записей нет');
+    note(summary,false);
+    showToast('Импорт завершён: добавлено '+totalAdded+(totalSkipped?' (дублей '+totalSkipped+')':''),4500);
+  }
+
+  if(impBtn&&impFile){
+    impBtn.addEventListener('click',function(){impFile.click();});
+    impFile.addEventListener('change',function(){
+      var f=impFile.files&&impFile.files[0];
+      if(!f){return;}
+      var rd=new FileReader();
+      rd.onload=function(){
+        var data=null;
+        try{data=JSON.parse(String(rd.result));}catch(e){}
+        impFile.value='';
+        if(!data){showToast('Файл не прочитан: это не JSON',3200);return;}
+        try{impDo(data,f.name);}catch(e){showToast('Ошибка импорта: '+e.message,4000);}
+      };
+      rd.onerror=function(){impFile.value='';showToast('Не удалось прочитать файл',3000);};
+      rd.readAsText(f,'utf-8');
+    });
+  }
 
   selectTab('food');
 })();
