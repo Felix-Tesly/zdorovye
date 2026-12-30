@@ -447,6 +447,23 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
 .th-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .th-pill{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:#4b5c53;background:#fff}
 
+
+/* Массаж лица */
+.face-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:#fcfdfb;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.face-item input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--sage);flex:0 0 auto;cursor:pointer}
+.face-item .fb{min-width:0;flex:1}
+.face-item .fn{display:block;font-weight:600;font-size:14.5px;line-height:1.3}
+.face-item .fd{display:block;font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px}
+.face-item .ft{font-family:var(--mono);font-size:12px;color:var(--sage-deep);white-space:nowrap;padding-top:1px}
+.face-item.done{background:var(--sage-soft);border-color:#a8c4b4}
+.face-item.done .fn{color:var(--sage-deep)}
+.face-heat{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin:6px 0 10px}
+.face-heat .fc{display:flex;flex-direction:column;align-items:center;gap:3px}
+.face-heat .fdn{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.face-heat .fa,.face-heat .fp{width:100%;height:11px;border-radius:4px;border:1px solid var(--line);background:#fff;display:block}
+.face-heat .fa.on{background:var(--sage);border-color:var(--sage)}
+.face-heat .fp.on{background:var(--apricot);border-color:var(--apricot)}
+
 @media print{
   body{background:#fff}
   .app-bar{position:static;background:#fff;border-bottom:1px solid #ccc}
@@ -488,6 +505,7 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
     <button class="tab" id="tabWoBtn" role="tab" aria-selected="false" aria-controls="tabWo" type="button">Тренировки</button>
     <button class="tab" id="tabMenuBtn" role="tab" aria-selected="false" aria-controls="tabMenu" type="button">Питание</button>
     <button class="tab" id="tabTherapyBtn" role="tab" aria-selected="false" aria-controls="tabTherapy" type="button">Терапия ПРЛ</button>
+    <button class="tab" id="tabFaceBtn" role="tab" aria-selected="false" aria-controls="tabFace" type="button">Массаж лица</button>
   </div>
 </nav>
 
@@ -1215,6 +1233,54 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
   </section>
 </main>
 
+<main class="layout" id="tabFace" role="tabpanel" aria-labelledby="tabFaceBtn" hidden>
+  <section class="panel" aria-labelledby="faceTitle">
+    <h2 id="faceTitle">Массаж лица</h2>
+    <p class="hint">Утро — разогнать отёчность и разбудить лицо, вечер — расслабить жевательные мышцы и подтянуть овал. Отмечай пункты чек-листа: история покажет, как часто ты занимаешься.</p>
+    <div class="field">
+      <span class="lbl">Программа</span>
+      <div class="daychips" id="faceChips" role="group" aria-label="Программа массажа лица"></div>
+    </div>
+    <div class="field">
+      <label for="faceDate">Дата</label>
+      <input type="date" id="faceDate">
+    </div>
+    <div class="wo-progress">
+      <div class="wo-progress-txt"><span id="faceProgressTxt">0 из 0 пунктов</span></div>
+      <div class="wo-bar" aria-hidden="true"><i id="faceBar"></i></div>
+    </div>
+    <p class="menu-note" id="faceDesc" style="margin-top:0;margin-bottom:10px"></p>
+    <div id="faceList"></div>
+    <div class="form-foot">
+      <button class="btn btn-primary" id="faceAll" type="button">Отметить всё</button>
+      <button class="btn" id="faceClear" type="button">Сбросить программу</button>
+    </div>
+    <p class="save-note" id="faceMsg" role="status" aria-live="polite"></p>
+    <div class="field" style="margin-top:14px">
+      <label for="faceNote">Заметка</label>
+      <textarea id="faceNote" rows="2" placeholder="Как кожа отвечает, где было напряжённо, что понравилось…"></textarea>
+    </div>
+    <p class="menu-note">Это самомассаж и уход, а не лечение: он снимает отёчность, помогает тонусу и лимфодренажу. Подбородок — это ещё и осанка, положение языка, сон и питание.</p>
+  </section>
+
+  <section class="stream" aria-label="Статистика и история массажа лица">
+    <div class="card" aria-labelledby="faceStatsTitle">
+      <h2 id="faceStatsTitle">Как часто</h2>
+      <div class="stats" id="faceStats"></div>
+      <div id="faceHeat"></div>
+      <p class="menu-note" style="margin-bottom:0">14 дней: верхняя полоска — утро, нижняя — вечер.</p>
+    </div>
+    <div class="card" aria-labelledby="faceHistTitle">
+      <h2 id="faceHistTitle">История</h2>
+      <div id="faceHistory"></div>
+    </div>
+    <div class="card" aria-labelledby="faceRulesTitle">
+      <h2 id="faceRulesTitle">Правила</h2>
+      <ul class="rules-list" id="faceRules"></ul>
+    </div>
+  </section>
+</main>
+
 <script>
 (function(){
   var KEY='food-diary-v1';
@@ -1606,6 +1672,8 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
   var tabWoBtn=document.getElementById('tabWoBtn');
   var tabTherapy=document.getElementById('tabTherapy');
   var tabTherapyBtn=document.getElementById('tabTherapyBtn');
+  var tabFace=document.getElementById('tabFace');
+  var tabFaceBtn=document.getElementById('tabFaceBtn');
   var TAB_LIST=[
     {name:'food',btn:tabFoodBtn,panel:tabFood},
     {name:'body',btn:tabBodyBtn,panel:tabBody},
@@ -1613,7 +1681,8 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
     {name:'act',btn:tabActBtn,panel:tabAct},
     {name:'wo',btn:tabWoBtn,panel:tabWo},
     {name:'menu',btn:tabMenuBtn,panel:tabMenu},
-    {name:'therapy',btn:tabTherapyBtn,panel:tabTherapy}
+    {name:'therapy',btn:tabTherapyBtn,panel:tabTherapy},
+    {name:'face',btn:tabFaceBtn,panel:tabFace}
   ];
   function selectTab(name){
     TAB_LIST.forEach(function(t){
@@ -3098,7 +3167,8 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
       activity:actDays,
       workouts:woSessions,
       therapy:thEntries,
-      therapyChains:thChains
+      therapyChains:thChains,
+      face:faceLog
     };
     try{
       var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
@@ -4428,8 +4498,8 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
   /* ===== Импорт из файла «Экспорт всего» ===== */
   var impBtn=document.getElementById('importBtn');
   var impFile=document.getElementById('importFile');
-  var IMP_LABELS={food:'еда',body:'тело',sleep:'сон',activity:'активность',workouts:'тренировки',therapy:'состояние',therapyChains:'цепи'};
-  var IMP_KEYS=['food','body','sleep','activity','workouts','therapy','therapyChains'];
+  var IMP_LABELS={food:'еда',body:'тело',sleep:'сон',activity:'активность',workouts:'тренировки',therapy:'состояние',therapyChains:'цепи',face:'массаж лица'};
+  var IMP_KEYS=['food','body','sleep','activity','workouts','therapy','therapyChains','face'];
 
   function impMerge(dest,src){
     var ids={},added=0,skipped=0,i;
@@ -4473,12 +4543,14 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
     run('workouts',woSessions);
     run('therapy',thEntries);
     run('therapyChains',thChains);
+    run('face',faceLog);
     save();renderAll();
     saveBody();renderBody();
     saveSleep();renderSleep();
     saveAct();renderAct();
     woSaveSessions();renderWoStats();renderWoHistory();
     thSaveEntries();thSaveChains();renderTherapy();
+    faceSave();renderFace();
     var goalsChanged=false;
     if(hasGoals){
       if(typeof data.goals.waist==='number'&&isFinite(data.goals.waist)){goals.waist=data.goals.waist;goalsChanged=true;}
@@ -4517,6 +4589,236 @@ input[type=number]:focus{border-color:var(--sage);background:#fff;outline:none;b
       rd.readAsText(f,'utf-8');
     });
   }
+
+  /* ===== Массаж лица: утренняя и вечерняя программы, чек-лист ===== */
+  var FKEY='face-diary-v1';
+  var faceLog=[];
+  var faceState={date:'',prog:'am'};
+  var FACE_PROGS={
+    am:{id:'am',name:'Утро',title:'Разбудить лицо',minutes:6,
+      desc:'Снять отёчность после сна: лёгкий лимфодренаж, поглаживания и тонус под подбородком.',
+      items:[
+        {id:'am1',n:'Разогрев ладоней',t:'20–30 с',d:'Растирай ладони до тепла, приложи к лицу на пару секунд. Кожа просыпается.'},
+        {id:'am2',n:'Поглаживание лба',t:'10 раз',d:'Подушечками трёх пальцев — от середины лба к вискам, без трения кожи.'},
+        {id:'am3',n:'Вокруг глаз',t:'8–10 раз',d:'От переносицы по бровной дуге к виску и обратно по нижнему веку. Без нажима на глазное яблоко.'},
+        {id:'am4',n:'Скулы к ушам',t:'10–12 раз',d:'От крыльев носа по скулам к ушам — лимфодренаж.'},
+        {id:'am5',n:'Овал лица',t:'10 раз',d:'От подбородка вдоль линии челюсти к ушам — зона под подбородком.'},
+        {id:'am6',n:'Шея вниз',t:'8 раз',d:'Ладонями от ушей вниз по бокам шеи к ключицам — заканчиваем отток.'},
+        {id:'am7',n:'Постукивание',t:'30 с',d:'Кончиками пальцев легко постукивай по щекам, подбородку и лбу.'},
+        {id:'am8',n:'Язык к нёбу',t:'10 × 3–5 с',d:'Прижми язык к верхнему нёбу, кончик за верхними зубами, и держи 3–5 секунд.'}
+      ]},
+    pm:{id:'pm',name:'Вечер',title:'Снять напряжение',minutes:8,
+      desc:'Расслабить жевательные мышцы, разогнать застой и подтянуть овал перед сном.',
+      items:[
+        {id:'pm1',n:'Расслабить жевательные',t:'1 мин',d:'Круговые движения подушечками пальцев у углов челюсти перед ушами — в одну сторону, потом в другую.'},
+        {id:'pm2',n:'Овал лица',t:'10–12 раз',d:'От подбородка к ушам по линии челюсти — чуть сильнее, чем утром.'},
+        {id:'pm3',n:'Подбородок вперёд',t:'10 × 3 с',d:'Медленно выдвини нижнюю челюсть вперёд, задержи на 3 секунды, вернись.'},
+        {id:'pm4',n:'Язык к нёбу',t:'10 × 5 с',d:'Прижми язык к нёбу и держи 5 секунд, потом расслабь.'},
+        {id:'pm5',n:'Рыбка',t:'10 × 3 с',d:'Втяни щёки, губы трубочкой — держи 3 секунды.'},
+        {id:'pm6',n:'Щёки-шарики',t:'10 раз',d:'Надуй щёки и перекатывай воздух из стороны в сторону.'},
+        {id:'pm7',n:'Шея вниз',t:'8–10 раз',d:'Поглаживание по бокам шеи сверху вниз к ключицам.'},
+        {id:'pm8',n:'Расслабление',t:'30 с',d:'Ладони на щёки, глаза закрыты, дыши спокойно — отпускает челюсть и лоб.'}
+      ]}
+  };
+  var FACE_RULES=[
+    'Это самомассаж и уход, а не лечение. Он снимает отёчность и помогает тонусу; жир на подбородке убирают питание, сон и общая нагрузка.',
+    'Движения мягкие, по массажным линиям: от центра лица к вискам и ушам, по шее — сверху вниз к ключицам.',
+    'Не дави на глазные яблоки, щитовидку и сонные артерии. По шее — только лёгкое поглаживание.',
+    'Руки тёплые, кожа чистая. Если кожа сухая — немного масла или крема, чтобы не тянуть её.',
+    'При воспалениях, сыпи, травме, недавней косметологии или проблемах с лимфоузлами — пропусти и сначала к врачу.',
+    'Регулярность важнее силы: 5–7 минут утром и вечером. Отмечай пункты — по карте видно, как часто ты занимаешься.'
+  ];
+
+  var faceChipsEl=document.getElementById('faceChips');
+  var faceDateEl=document.getElementById('faceDate');
+  var faceListEl=document.getElementById('faceList');
+  var faceProgTxtEl=document.getElementById('faceProgressTxt');
+  var faceBarEl=document.getElementById('faceBar');
+  var faceMsgEl=document.getElementById('faceMsg');
+  var faceNoteEl=document.getElementById('faceNote');
+  var faceDescEl=document.getElementById('faceDesc');
+  var faceStatsEl=document.getElementById('faceStats');
+  var faceHeatEl=document.getElementById('faceHeat');
+  var faceHistEl=document.getElementById('faceHistory');
+  var faceRulesEl=document.getElementById('faceRules');
+  var faceAllBtn=document.getElementById('faceAll');
+  var faceClearBtn=document.getElementById('faceClear');
+
+  function faceLoad(){
+    try{var r=localStorage.getItem(FKEY);if(r){var p=JSON.parse(r);if(Array.isArray(p)){faceLog=p;return;}}}catch(e){}
+    faceLog=[];
+  }
+  function faceSave(){try{localStorage.setItem(FKEY,JSON.stringify(faceLog));return true;}catch(e){return false;}}
+  function faceRec(date){
+    for(var i=0;i<faceLog.length;i++){if(faceLog[i]&&faceLog[i].date===date){return faceLog[i];}}
+    return null;
+  }
+  function faceEnsure(date){
+    var r=faceRec(date);
+    if(!r){r={id:'fm-'+date,date:date,am:[],pm:[],note:''};faceLog.push(r);}
+    if(!Array.isArray(r.am)){r.am=[];}
+    if(!Array.isArray(r.pm)){r.pm=[];}
+    return r;
+  }
+  function faceHasAny(r){return !!(r&&(((r.am||[]).length>0)||((r.pm||[]).length>0)));}
+
+  function renderFaceChips(){
+    var h='';
+    Object.keys(FACE_PROGS).forEach(function(k){
+      var p=FACE_PROGS[k];
+      h+='<button class="daychip" type="button" data-fprog="'+k+'" aria-pressed="'+(faceState.prog===k?'true':'false')+'">'+esc(p.name+' · '+p.title+' · '+p.minutes+' мин')+'</button>';
+    });
+    faceChipsEl.innerHTML=h;
+  }
+  function updateFaceProgress(){
+    var p=FACE_PROGS[faceState.prog];
+    var rec=faceRec(faceState.date);
+    var done=(rec&&rec[faceState.prog])||[];
+    var n=0;
+    p.items.forEach(function(it){if(done.indexOf(it.id)>=0){n++;}});
+    var total=p.items.length;
+    faceProgTxtEl.textContent=n+' из '+total+' пунктов';
+    faceBarEl.style.width=(total?Math.round(n/total*100):0)+'%';
+  }
+  function renderFaceList(){
+    var p=FACE_PROGS[faceState.prog];
+    var rec=faceRec(faceState.date);
+    var done=(rec&&rec[faceState.prog])||[];
+    var h='';
+    p.items.forEach(function(it,idx){
+      var on=done.indexOf(it.id)>=0;
+      h+='<label class="face-item'+(on?' done':'')+'">'+
+        '<input type="checkbox" data-fid="'+it.id+'"'+(on?' checked':'')+'>'+
+        '<span class="fb"><span class="fn">'+(idx+1)+'. '+esc(it.n)+'</span><span class="fd">'+esc(it.d)+'</span></span>'+
+        '<span class="ft">'+esc(it.t)+'</span></label>';
+    });
+    faceListEl.innerHTML=h;
+    updateFaceProgress();
+  }
+  function faceStatsData(){
+    var days=0,am=0,pm=0;
+    faceLog.forEach(function(r){
+      if(!r||!r.date){return;}
+      var a=(r.am||[]).length>0,b=(r.pm||[]).length>0;
+      if(a||b){days++;}
+      if(a){am++;}
+      if(b){pm++;}
+    });
+    function has(iso){return faceHasAny(faceRec(iso));}
+    var streak=0,d=new Date(),cur=todayISO(d),guard=0;
+    if(!has(cur)){d.setDate(d.getDate()-1);cur=todayISO(d);}
+    while(has(cur)&&guard<2000){streak++;d.setDate(d.getDate()-1);cur=todayISO(d);guard++;}
+    return {days:days,am:am,pm:pm,streak:streak};
+  }
+  function renderFaceStats(){
+    var s=faceStatsData();
+    var tiles=[
+      {k:'Дней с массажем',v:String(s.days),s:''},
+      {k:'Серия',v:String(s.streak),s:'дн.'},
+      {k:'Утро',v:String(s.am),s:'дн.'},
+      {k:'Вечер',v:String(s.pm),s:'дн.'}
+    ];
+    faceStatsEl.innerHTML=tiles.map(function(t){
+      return '<div class="stat"><div class="k">'+t.k+'</div><div class="v">'+t.v+(t.s?' <small>'+t.s+'</small>':'')+'</div></div>';
+    }).join('');
+  }
+  function renderFaceHeat(){
+    var h='',today=new Date();
+    for(var i=13;i>=0;i--){
+      var d=new Date(today.getFullYear(),today.getMonth(),today.getDate()-i);
+      var iso=todayISO(d);
+      var r=faceRec(iso)||{};
+      var a=(r.am||[]).length>0,p=(r.pm||[]).length>0;
+      h+='<div class="fc" title="'+esc(shortDate(iso)+(a?' · утро':'')+(p?' · вечер':''))+'">'+
+        '<span class="fdn">'+d.getDate()+'</span>'+
+        '<i class="fa'+(a?' on':'')+'"></i><i class="fp'+(p?' on':'')+'"></i></div>';
+    }
+    faceHeatEl.innerHTML='<div class="face-heat">'+h+'</div>';
+  }
+  function renderFaceHistory(){
+    var rows=faceLog.filter(function(r){return faceHasAny(r);});
+    rows.sort(function(a,b){return a.date<b.date?1:-1;});
+    if(!rows.length){faceHistEl.innerHTML='<div class="card-empty">Пока пусто. Отметь первый пункт чек-листа — и здесь появится история.</div>';return;}
+    var h='';
+    rows.forEach(function(r){
+      var a=(r.am||[]).length,p=(r.pm||[]).length;
+      var txt='';
+      if(a){txt+='Утро '+a+'/'+FACE_PROGS.am.items.length;}
+      if(a&&p){txt+=' · ';}
+      if(p){txt+='Вечер '+p+'/'+FACE_PROGS.pm.items.length;}
+      h+='<div class="hrow"><div class="hd">'+esc(shortDate(r.date))+'</div><div><div class="hw">'+esc(txt)+'</div>'+(r.note?'<div class="hn">'+esc(r.note)+'</div>':'')+'</div></div>';
+    });
+    faceHistEl.innerHTML=h;
+  }
+  function renderFaceRules(){
+    faceRulesEl.innerHTML=FACE_RULES.map(function(r){return '<li>'+esc(r)+'</li>';}).join('');
+  }
+  function renderFace(){
+    renderFaceChips();
+    faceDescEl.textContent=FACE_PROGS[faceState.prog].desc;
+    renderFaceList();
+    renderFaceStats();
+    renderFaceHeat();
+    renderFaceHistory();
+    renderFaceRules();
+  }
+
+  faceLoad();
+  faceState.date=todayISO();
+  faceDateEl.value=faceState.date;
+  (function(){var r0=faceRec(faceState.date);faceNoteEl.value=(r0&&r0.note)||'';})();
+  renderFace();
+
+  faceChipsEl.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('button[data-fprog]'):null;
+    if(!b){return;}
+    var k=b.getAttribute('data-fprog');
+    if(FACE_PROGS[k]&&k!==faceState.prog){
+      faceState.prog=k;
+      renderFaceChips();
+      faceDescEl.textContent=FACE_PROGS[k].desc;
+      renderFaceList();
+    }
+  });
+  faceDateEl.addEventListener('change',function(){
+    faceState.date=faceDateEl.value||todayISO();
+    var rec=faceRec(faceState.date);
+    faceNoteEl.value=(rec&&rec.note)||'';
+    renderFaceList();
+  });
+  faceListEl.addEventListener('change',function(ev){
+    var t=ev.target;
+    if(!t||!t.getAttribute||!t.getAttribute('data-fid')){return;}
+    var id=t.getAttribute('data-fid');
+    var rec=faceEnsure(faceState.date);
+    var arr=rec[faceState.prog];
+    var idx=arr.indexOf(id);
+    if(t.checked&&idx<0){arr.push(id);}
+    if(!t.checked&&idx>=0){arr.splice(idx,1);}
+    faceSave();
+    var row=t.closest?t.closest('.face-item'):null;
+    if(row){row.classList.toggle('done',t.checked);}
+    updateFaceProgress();
+    renderFaceStats();renderFaceHeat();renderFaceHistory();
+    faceMsgEl.textContent='';
+  });
+  faceAllBtn.addEventListener('click',function(){
+    var rec=faceEnsure(faceState.date);
+    rec[faceState.prog]=FACE_PROGS[faceState.prog].items.map(function(it){return it.id;});
+    faceSave();
+    renderFaceList();renderFaceStats();renderFaceHeat();renderFaceHistory();
+    showToast('Программа отмечена целиком');
+  });
+  faceClearBtn.addEventListener('click',function(){
+    var rec=faceRec(faceState.date);
+    if(rec){rec[faceState.prog]=[];faceSave();}
+    renderFaceList();renderFaceStats();renderFaceHeat();renderFaceHistory();
+  });
+  faceNoteEl.addEventListener('input',function(){
+    var rec=faceEnsure(faceState.date);
+    rec.note=faceNoteEl.value;
+    faceSave();
+  });
 
   selectTab('food');
 })();
