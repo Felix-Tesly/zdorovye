@@ -8,7 +8,7 @@
 - `index.html` — собранная версия дневника с PWA-обвязкой (не редактируй вручную; исходник — `../dnevnik-edy-i-sostoyaniy.html`, пересборка — `build.cjs`)
 - `build.cjs` — сборка `index.html` из исходника дневника
 - `manifest.webmanifest` — манифест PWA (название, цвет, иконки)
-- `sw.js` — service worker (офлайн-кэш, `zdorovye-v5`)
+- `sw.js` — service worker (офлайн-кэш, `zdorovye-v6`)
 - `icon-192.png`, `icon-512.png` — иконки (сердце с пульсом)
 - `.nojekyll` — чтобы GitHub Pages отдавал файлы как есть
 
@@ -52,4 +52,4 @@ git push -u origin main
 multitool-node build.cjs
 ```
 
-Затем загрузи новый `index.html` в репозиторий и подними номер кэша в `sw.js`: замени `zdorovye-v5` на `zdorovye-v5` — иначе телефон может показывать старую версию из кэша.
+Затем загрузи новый `index.html` в репозиторий и подними номер кэша в `sw.js`: замени `zdorovye-v6` на `zdorovye-v6` — иначе телефон может показывать старую версию из кэша.

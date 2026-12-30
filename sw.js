@@ -1,4 +1,4 @@
-﻿const CACHE = 'zdorovye-v5';
+﻿const CACHE = 'zdorovye-v6';
 const ASSETS = [
   './',
   './index.html',
